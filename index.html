@@ -3,28 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Organic Metaverse | The Anomaly</title>
+    <title>THE ANOMALY // NEURAL INTERFACE</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div id="start-container">
-        <button id="start-btn">Enter the Anomaly</button>
+        <div class="glitch-wrapper">
+            <h2 class="loader-text">NEURAL LINK: READY</h2>
+            <button id="start-btn">INITIATE ASCENSION</button>
+        </div>
+    </div>
+
+    <div id="hud">
+        <div class="hud-corner top-left">SYSTEM: ACTIVE</div>
+        <div class="hud-corner top-right">LATENCY: 0.02ms</div>
+        <div class="hud-corner bottom-left">OS: ANOMALY v4.0</div>
     </div>
 
     <div id="canvas-container"></div>
+    
     <audio id="audio" src="https://cdn.jsdelivr.net/gh/k-ivan/k-ivan.github.io/assets/misc/interstellar.mp3" loop></audio>
-
-    <div id="hud-container">
-        <p>ORBIT: LEFT-CLICK + DRAG</p>
-        <p>PAN: RIGHT-CLICK + DRAG</p>
-        <p>ZOOM: SCROLL-WHEEL</p>
-    </div>
 
     <script type="importmap">
         {
             "imports": {
-                "three": "https://unpkg.com/three@0.138.0/build/three.module.js",
-                "three/addons/": "https://unpkg.com/three@0.138.0/examples/jsm/"
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
             }
         }
     </script>
