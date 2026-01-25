@@ -7,6 +7,7 @@ import SceneContent from './components/SceneContent';
 import GenerativeArt from './components/GenerativeArt';
 import Effects from './components/Effects';
 import { Physics, RigidBody } from '@react-three/rapier';
+import AudioReactiveRigidBody from './components/AudioReactiveRigidBody';
 
 import './App.css';
 
@@ -54,17 +55,14 @@ function App() {
         <ambientLight />
         <pointLight position={[10, 10, 10]} />
         <Physics>
-          {/* SceneContent and GenerativeArt are visual and don't need physics bodies themselves */}
           <SceneContent audioAnalyser={analyser} />
           <GenerativeArt audioAnalyser={analyser} />
 
-          {/* Physics Objects */}
-          <RigidBody colliders="ball">
-            <mesh position={[0, 10, 0]}>
-              <sphereGeometry args={[1, 16, 16]} />
-              <meshStandardMaterial color="red" />
-            </mesh>
-          </RigidBody>
+          {/* Audio-Reactive Physics Objects */}
+          <AudioReactiveRigidBody audioAnalyser={analyser} />
+          <AudioReactiveRigidBody audioAnalyser={analyser} />
+          <AudioReactiveRigidBody audioAnalyser={analyser} />
+
           <RigidBody type="fixed">
             <mesh position={[0, -10, 0]} rotation={[-Math.PI / 2, 0, 0]}>
               <planeGeometry args={[100, 100]} />
