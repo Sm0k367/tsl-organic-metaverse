@@ -7,7 +7,7 @@ import SceneContent from './components/SceneContent';
 import GenerativeArt from './components/GenerativeArt';
 import Effects from './components/Effects';
 import { Physics, RigidBody } from '@react-three/rapier';
-import AudioReactiveRigidBody from './components/AudioReactiveRigidBody';
+import InteractiveRigidBody from './components/InteractiveRigidBody';
 
 import './App.css';
 
@@ -58,10 +58,10 @@ function App() {
           <SceneContent audioAnalyser={analyser} />
           <GenerativeArt audioAnalyser={analyser} />
 
-          {/* Audio-Reactive Physics Objects */}
-          <AudioReactiveRigidBody audioAnalyser={analyser} />
-          <AudioReactiveRigidBody audioAnalyser={analyser} />
-          <AudioReactiveRigidBody audioAnalyser={analyser} />
+          {/* Interactive Physics Objects */}
+          <InteractiveRigidBody audioAnalyser={analyser} />
+          <InteractiveRigidBody audioAnalyser={analyser} />
+          <InteractiveRigidBody audioAnalyser={analyser} />
 
           <RigidBody type="fixed">
             <mesh position={[0, -10, 0]} rotation={[-Math.PI / 2, 0, 0]}>
