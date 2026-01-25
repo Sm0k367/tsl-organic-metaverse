@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import Scene from './components/Scene';
 import MediaUploader from './components/MediaUploader';
 import GenerativeArt from './components/GenerativeArt';
+import PhysicsScene from './components/PhysicsScene';
 import './App.css';
 
 function App() {
@@ -19,6 +20,7 @@ function App() {
       </div>
       <Scene mediaFile={mediaFile} setAnalyser={setAnalyser} />
       <GenerativeArt audioAnalyser={analyser} />
+      <PhysicsScene />
     </div>
   );
 }
