@@ -1,12 +1,11 @@
-import React, { useRef, useEffect, useState } from 'react';
-import * as THREE from 'three';
+import React, { useEffect, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import Effects from './Effects';
+import SceneContent from './SceneContent';
 
-const Scene = ({ mediaFile }) => {
+const Scene = ({ mediaFile, setAnalyser }) => {
   const [audio, setAudio] = useState(null);
-  const [analyser, setAnalyser] = useState(null);
 
   useEffect(() => {
     if (mediaFile) {
@@ -35,52 +34,13 @@ const Scene = ({ mediaFile }) => {
   }, [audio]);
 
   return (
-    <Canvas style={{ position: 'absolute', top: 0, left: 0, zIndex: -1 }}>
+    <Canvas style={{ position: 'absolute', top: 0, left: 0, zIndex: -2 }}>
       <ambientLight />
       <pointLight position={[10, 10, 10]} />
       <SceneContent audioAnalyser={analyser} />
       <OrbitControls />
       <Effects audioAnalyser={analyser} />
     </Canvas>
-  );
-};
-
-const SceneContent = ({ audioAnalyser }) => {
-  const meshRef = useRef();
-
-  return (
-    <mesh ref={meshRef}>
-      <icosahedronGeometry args={[15, 64]} />
-      <shaderMaterial
-        uniforms={{
-          uTime: { value: 0 },
-          uAudio: { value: 0 },
-        }}
-        vertexShader={`
-          varying vec2 vUv;
-          varying float vDisp;
-          uniform float uTime;
-          uniform float uAudio;
-          void main() {
-            vUv = uv;
-            vDisp = sin(position.x * 0.5 + uTime) * uAudio * 0.5;
-            vec3 p = position + normal * vDisp;
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
-          }
-        `}
-        fragmentShader={`
-          varying vec2 vUv;
-          varying float vDisp;
-          uniform float uTime;
-          void main() {
-            vec3 c = mix(vec3(0.0, 0.9, 1.0), vec3(0.7, 0.0, 1.0), vDisp + 0.5);
-            gl_FragColor = vec4(c, 0.8);
-          }
-        `}
-        wireframe
-        transparent
-      />
-    </mesh>
   );
 };
 
