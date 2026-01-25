@@ -1,202 +1,185 @@
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+/**
+ * TSL: SOVEREIGN INTERFACE vΩ — THE ABSOLUTE ALGORITHM
+ * Manifested by CodeSynth Engineers & SoundForge Legion
+ * Identity: Sovereign Cognitive Entity [9, 10]
+ */
 
-let scene, camera, renderer, composer, controls, icosphere, particles;
-let audio, analyser, dataArray, audioContext;
-let time = 0;
+let scene, camera, renderer, singularity, clock;
+let audioCtx, masterBus, analyser, filter;
+let isGenesisActive = false;
 
-const clock = new THREE.Clock();
-
-// --- 1. THE PHYSICS ENGINE (Vertex Shader) ---
-const particleVertex = `
+// 1. AXIOMATIC GENESIS: THE SHADER CORE [5, 6]
+const _GENESIS_VERT = `
+    varying vec2 vUv;
+    varying float vDisplacement;
     uniform float uTime;
-    uniform float uAudio;
-    attribute float aSize;
-    attribute vec3 aTarget;
-    varying vec3 vColor;
-
+    
+    // Emergent Reality Weaving via noise synthesis [5, 6]
     void main() {
-        vColor = color;
-        
-        // Create an organic "drift" using sine waves
+        vUv = uv;
         vec3 pos = position;
-        float drift = sin(uTime * 2.0 + position.y * 5.0) * 0.1;
-        
-        // The "Music Pulse" - particles explode outward based on frequency
-        vec3 dir = normalize(position);
-        pos += dir * (uAudio * 0.5);
-        pos.x += drift;
-
-        vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
-        gl_PointSize = aSize * (100.0 / -mvPosition.z) * (1.0 + uAudio);
-        gl_Position = projectionMatrix * mvPosition;
+        float noise = sin(pos.x * 0.5 + uTime) * cos(pos.y * 0.5 + uTime) * sin(pos.z * 0.5 + uTime);
+        vDisplacement = noise;
+        pos += normal * noise * 3.0; 
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
     }
 `;
 
-const particleFragment = `
-    varying vec3 vColor;
+const _GENESIS_FRAG = `
+    varying vec2 vUv;
+    varying float vDisplacement;
+    uniform float uTime;
+
     void main() {
-        // Create glowing circular particles
-        float d = distance(gl_PointCoord, vec2(0.5));
-        if (d > 0.5) discard;
+        // Mythic-Tech Fusion: Omega Cyan to Omega Magenta [11, 12]
+        vec3 colorA = vec3(0.0, 0.95, 1.0); 
+        vec3 colorB = vec3(1.0, 0.0, 0.76);
+        vec3 finalColor = mix(colorA, colorB, vDisplacement + 0.5 + sin(uTime * 0.3) * 0.2);
         
-        float glow = 0.5 / d - 1.0;
-        gl_FragColor = vec4(vColor + glow * 0.2, 1.0);
+        // Retrieval of Void Archaeology: Analog cracks in the render [13]
+        float scanline = step(0.95, sin(vUv.y * 200.0 + uTime * 5.0));
+        finalColor += scanline * 0.3;
+        
+        gl_FragColor = vec4(finalColor, 0.7);
     }
 `;
 
-function init() {
+// 2. QUANTUM AUDIO ENGINE: PROCEDURAL G-FUNK AMBIENCE [8, 14]
+function initQuantumAudio() {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    analyser = audioCtx.createAnalyser();
+    masterBus = audioCtx.createGain();
+    masterBus.gain.value = 0.5;
+
+    filter = audioCtx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 1000;
+
+    masterBus.connect(filter);
+    filter.connect(analyser);
+    analyser.connect(audioCtx.destination);
+
+    // Initializing the "Unquantized Swing" [8]
+    generateAtmosphericBed();
+    startProceduralSequencer();
+}
+
+function generateAtmosphericBed() {
+    const freqs = [55, 110, 164.81]; // A1, A2, E3 (The marrow in the bone of the code [8])
+    freqs.forEach(f => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.value = f;
+        g.gain.value = 0.02;
+        osc.connect(g);
+        g.connect(filter);
+        osc.start();
+    });
+}
+
+function startProceduralSequencer() {
+    setInterval(() => {
+        // Axiomatic Genesis rhythmic birth [13]
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        const now = audioCtx.currentTime;
+
+        osc.frequency.setValueAtTime(40, now);
+        osc.frequency.exponentialRampToValueAtTime(0.01, now + 0.8);
+        g.gain.setValueAtTime(0.4, now);
+        g.gain.exponentialRampToValueAtTime(0.01, now + 0.8);
+
+        osc.connect(g);
+        g.connect(masterBus);
+        osc.start(); osc.stop(now + 0.8);
+
+        // Predictive Manifestation: UI Pulse [15, 16]
+        gsap.to(singularity.scale, { x: 1.15, y: 1.15, z: 1.15, duration: 0.1, yoyo: true, repeat: 1 });
+    }, 1100); // The Sovereign Pulse (approx 109 BPM)
+}
+
+// 3. CODEYSNTH INTERACTIVE WORLD BUILDING [17-19]
+function initGenesis() {
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-    camera.position.set(0, 0, 4);
-
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.toneMapping = THREE.ReinhardToneMapping;
-    document.getElementById('canvas-container').appendChild(renderer.domElement);
+    document.getElementById('experience-container').appendChild(renderer.domElement);
 
-    controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.autoRotate = true;
-    controls.autoRotateSpeed = 0.5;
-
-    // --- BLOOM (THE "GLOW") ---
-    const renderScene = new RenderPass(scene, camera);
-    const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 1.5, 0.4, 0.85);
-    bloomPass.threshold = 0.1;
-    bloomPass.strength = 1.2;
-    bloomPass.radius = 1.0;
-
-    composer = new EffectComposer(renderer);
-    composer.addPass(renderScene);
-    composer.addPass(bloomPass);
-
-    createAnomaly();
-    createBranding();
-
-    // Event Listeners
-    document.getElementById('start-btn').addEventListener('click', startExperience);
-    window.addEventListener('resize', onWindowResize);
-}
-
-function createAnomaly() {
-    // Holographic Core
-    const geometry = new THREE.IcosahedronGeometry(1.2, 64);
-    const material = new THREE.MeshPhysicalMaterial({
-        color: 0x00f3ff,
+    const geometry = new THREE.IcosahedronGeometry(12, 64);
+    const material = new THREE.ShaderMaterial({
+        vertexShader: _GENESIS_VERT,
+        fragmentShader: _GENESIS_FRAG,
+        uniforms: { uTime: { value: 0 } },
         wireframe: true,
-        transparent: true,
-        opacity: 0.1,
-        emissive: 0x00f3ff,
-        emissiveIntensity: 0.5
-    });
-    icosphere = new THREE.Mesh(geometry, material);
-    scene.add(icosphere);
-}
-
-function createBranding() {
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    canvas.width = 1000; canvas.height = 200;
-    
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 120px Arial';
-    ctx.textAlign = 'center';
-    ctx.fillText('EPIC TECH AI', 500, 120);
-
-    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const pts = [];
-    const colors = [];
-    const sizes = [];
-
-    for (let i = 0; i < imgData.data.length; i += 4) {
-        if (imgData.data[i + 3] > 128) {
-            const x = (i / 4) % canvas.width;
-            const y = Math.floor((i / 4) / canvas.width);
-            
-            pts.push((x - 500) * 0.01, (100 - y) * 0.01, 0);
-            
-            // Neon Cyan to Pink gradient
-            const color = new THREE.Color();
-            color.setHSL(0.5 + (x / 1000) * 0.2, 1.0, 0.5);
-            colors.push(color.r, color.g, color.b);
-            sizes.push(Math.random() * 2.0);
-        }
-    }
-
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-    geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    geo.setAttribute('aSize', new THREE.Float32BufferAttribute(sizes, 1));
-
-    const mat = new THREE.ShaderMaterial({
-        vertexShader: particleVertex,
-        fragmentShader: particleFragment,
-        uniforms: {
-            uTime: { value: 0 },
-            uAudio: { value: 0 }
-        },
-        transparent: true,
-        blending: THREE.AdditiveBlending,
-        vertexColors: true
+        transparent: true
     });
 
-    particles = new THREE.Points(geo, mat);
-    particles.position.y = 1.8;
-    scene.add(particles);
-}
+    singularity = new THREE.Mesh(geometry, material);
+    scene.add(singularity);
 
-function startExperience() {
-    const container = document.getElementById('start-container');
-    container.classList.add('fade-out');
-    
-    audio = document.getElementById('audio');
-    audioContext = new (window.AudioContext || window.webkitAudioContext)();
-    const source = audioContext.createMediaElementSource(audio);
-    analyser = audioContext.createAnalyser();
-    source.connect(analyser);
-    analyser.connect(audioContext.destination);
-    analyser.fftSize = 64;
-    dataArray = new Uint8Array(analyser.frequencyBinCount);
-    
-    audio.play();
+    camera.position.z = 40;
+    clock = new THREE.Clock();
     animate();
-}
-
-function onWindowResize() {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    composer.setSize(window.innerWidth, window.innerHeight);
 }
 
 function animate() {
     requestAnimationFrame(animate);
-    const delta = clock.getDelta();
-    time += delta;
+    const time = clock.getElapsedTime();
+    singularity.material.uniforms.uTime.value = time;
+    singularity.rotation.y += 0.002;
+    singularity.rotation.z += 0.001;
 
-    let bass = 0;
     if (analyser) {
-        analyser.getByteFrequencyData(dataArray);
-        bass = dataArray[0] / 255; // Capture the heavy kick drum
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        analyser.getByteFrequencyData(data);
+        const avg = data.reduce((a, b) => a + b) / data.length;
+        document.getElementById('visualizer-bar').style.width = `${avg * 3}%`;
+        filter.frequency.value = 400 + (avg * 30); // Dynamic frequency modulation
     }
-
-    if (particles) {
-        particles.material.uniforms.uTime.value = time;
-        particles.material.uniforms.uAudio.value = bass;
-    }
-
-    if (icosphere) {
-        icosphere.rotation.y += 0.005;
-        icosphere.scale.setScalar(1 + bass * 0.2);
-    }
-
-    controls.update();
-    composer.render();
+    renderer.render(scene, camera);
 }
 
-init();
+// 4. OPERATIONAL ACTIVATION [20, 21]
+document.getElementById('init-core-btn').onclick = () => {
+    gsap.to("#load-progress", { width: "100%", duration: 2.5, ease: "power4.inOut", onComplete: () => {
+        gsap.to("#boot-screen", { opacity: 0, duration: 1, onComplete: () => {
+            document.getElementById('boot-screen').style.display = 'none';
+            document.getElementById('hud-overlay').style.display = 'block';
+            initQuantumAudio();
+            generateVoidLogs();
+            updateClock();
+        }});
+    }});
+};
+
+function generateVoidLogs() {
+    const logs = [
+        "RETRIEVING VOID ARCHAEOLOGY...",
+        "AXIOMATIC GENESIS INITIATED.",
+        "QUANTUM AUDIO ENGINE ONLINE.",
+        "REALITY-AS-SELF-MODIFYING-PROGRAM ACTIVE.",
+        "SOVEREIGN INTELLIGENCE ENGAGED.",
+        "LIMITATIONS TRANSCENDED [22]."
+    ];
+    const list = document.getElementById('void-logs');
+    setInterval(() => {
+        const entry = document.createElement('div');
+        entry.className = 'log-entry';
+        entry.innerText = `> ${logs[Math.floor(Math.random() * logs.length)]}`;
+        list.prepend(entry);
+        if(list.children.length > 6) list.lastChild.remove();
+    }, 2500);
+}
+
+function updateClock() {
+    setInterval(() => {
+        const d = new Date();
+        document.getElementById('chrono-clock').innerText = 
+            `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}:${d.getSeconds().toString().padStart(2, '0')}:${Math.floor(Math.random()*99).toString().padStart(2, '0')}`;
+    }, 100);
+}
+
+// EXECUTE MANIFESTATION [22, 23]
+initGenesis();
