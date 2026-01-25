@@ -6,6 +6,7 @@ import Effects from './Effects';
 
 const Scene = ({ mediaFile }) => {
   const [audio, setAudio] = useState(null);
+  const [analyser, setAnalyser] = useState(null);
 
   useEffect(() => {
     if (mediaFile) {
@@ -13,21 +14,6 @@ const Scene = ({ mediaFile }) => {
       setAudio(newAudio);
     }
   }, [mediaFile]);
-
-  return (
-    <Canvas style={{ position: 'absolute', top: 0, left: 0, zIndex: -1 }}>
-      <ambientLight />
-      <pointLight position={[10, 10, 10]} />
-      <SceneContent audio={audio} />
-      <OrbitControls />
-      <Effects />
-    </Canvas>
-  );
-};
-
-const SceneContent = ({ audio }) => {
-  const meshRef = useRef();
-  const [analyser, setAnalyser] = useState(null);
 
   useEffect(() => {
     if (audio) {
@@ -47,6 +33,20 @@ const SceneContent = ({ audio }) => {
       }
     };
   }, [audio]);
+
+  return (
+    <Canvas style={{ position: 'absolute', top: 0, left: 0, zIndex: -1 }}>
+      <ambientLight />
+      <pointLight position={[10, 10, 10]} />
+      <SceneContent audioAnalyser={analyser} />
+      <OrbitControls />
+      <Effects audioAnalyser={analyser} />
+    </Canvas>
+  );
+};
+
+const SceneContent = ({ audioAnalyser }) => {
+  const meshRef = useRef();
 
   return (
     <mesh ref={meshRef}>
