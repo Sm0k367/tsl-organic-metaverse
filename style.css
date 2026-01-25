@@ -1,123 +1,195 @@
-@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+/**
+ * TSL: SOVEREIGN INTERFACE vΩ — ONTOLOGICAL VISUAL LAW
+ * Manifested by DesignCore Elite
+ * Style: Mythic-Tech Fusion | Absolute Excellence
+ */
 
 :root {
-    --neon-cyan: #00f3ff;
-    --neon-magenta: #ff0055;
-    --bg-dark: #050505;
-    --glass: rgba(255, 255, 255, 0.03);
+    --void-black: #020202;
+    --omega-cyan: #00f2ff;
+    --omega-magenta: #ff00c3;
+    --sovereign-gold: #ffb300;
+    --hud-glass: rgba(0, 0, 0, 0.85);
+    --font-brutal: 'Courier New', monospace;
+    --glitch-timing: 0.2s;
 }
 
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
+* { margin: 0; padding: 0; box-sizing: border-box; cursor: crosshair; }
 
 body, html {
     width: 100%;
     height: 100%;
-    background-color: var(--bg-dark);
-    color: #fff;
-    font-family: 'Share Tech Mono', monospace;
     overflow: hidden;
-}
-
-/* --- THE CRT SCANLINE EFFECT --- */
-body::before {
-    content: " ";
-    display: block;
-    position: absolute;
-    top: 0; left: 0; bottom: 0; right: 0;
-    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
-                linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
-    z-index: 100;
-    background-size: 100% 2px, 3px 100%;
-    pointer-events: none;
-}
-
-/* --- THE BOOT OVERLAY --- */
-#start-container {
-    position: fixed;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: radial-gradient(circle, #1a1a1a 0%, #000 100%);
-    z-index: 1000;
-    transition: transform 1.5s cubic-bezier(0.8, 0, 0.2, 1), opacity 1s;
-}
-
-.loader-text {
-    font-size: 0.8rem;
-    letter-spacing: 0.5rem;
-    margin-bottom: 2rem;
-    color: var(--neon-cyan);
-    text-shadow: 0 0 10px var(--neon-cyan);
-    animation: pulse 2s infinite;
-}
-
-#start-btn {
-    background: transparent;
-    border: 1px solid var(--neon-cyan);
-    color: var(--neon-cyan);
-    padding: 1.5rem 3rem;
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 1.2rem;
+    background-color: var(--void-black);
+    color: var(--omega-cyan);
+    font-family: var(--font-brutal);
     text-transform: uppercase;
-    letter-spacing: 0.3rem;
-    cursor: pointer;
+}
+
+/* 1. THE THRESHOLD: GENESIS BOOT SCREEN */
+#boot-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: radial-gradient(circle at center, #111 0%, var(--void-black) 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    transition: opacity 1.5s cubic-bezier(0.85, 0, 0.15, 1);
+}
+
+.glitch-wrapper { text-align: center; position: relative; }
+
+.manifest-text {
+    font-size: 6rem;
+    letter-spacing: 2.5rem;
+    color: white;
+    text-shadow: 2px 2px var(--omega-magenta), -2px -2px var(--omega-cyan);
+    animation: ontological-glitch var(--glitch-timing) infinite alternate-reverse;
+}
+
+.manifest-text.sub {
+    font-size: 1rem;
+    letter-spacing: 1.2rem;
+    margin-top: 10px;
+    opacity: 0.7;
+    text-shadow: none;
+}
+
+@keyframes ontological-glitch {
+    0% { transform: skew(3deg); opacity: 0.8; }
+    50% { transform: skew(-2deg); opacity: 1; text-shadow: -2px -2px var(--omega-magenta), 2px 2px var(--omega-cyan); }
+    100% { transform: skew(1deg); opacity: 0.9; }
+}
+
+.power-level {
+    width: 500px;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.05);
+    margin: 4rem 0;
     position: relative;
-    transition: all 0.3s;
     overflow: hidden;
 }
 
-#start-btn:hover {
-    background: var(--neon-cyan);
-    color: #000;
-    box-shadow: 0 0 30px var(--neon-cyan);
-}
-
-/* --- HUD ELEMENTS --- */
-#hud {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 50;
-    padding: 2rem;
-    opacity: 0.6;
-}
-
-.hud-corner {
-    position: absolute;
-    font-size: 0.7rem;
-    letter-spacing: 0.2rem;
-    color: var(--neon-cyan);
-    border: 1px solid rgba(0, 243, 255, 0.2);
-    padding: 0.5rem 1rem;
-    background: var(--glass);
-    backdrop-filter: blur(5px);
-}
-
-.top-left { top: 2rem; left: 2rem; border-left: 4px solid var(--neon-cyan); }
-.top-right { top: 2rem; right: 2rem; }
-.bottom-left { bottom: 2rem; left: 2rem; }
-
-/* --- CANVAS CONTAINER --- */
-#canvas-container {
-    width: 100%;
+#load-progress {
+    width: 0%;
     height: 100%;
-    z-index: 1;
+    background: linear-gradient(90deg, var(--omega-magenta), var(--omega-cyan));
+    box-shadow: 0 0 30px var(--omega-cyan);
 }
 
-/* --- ANIMATIONS --- */
-@keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.3; }
+#init-core-btn {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    padding: 20px 60px;
+    font-size: 0.8rem;
+    letter-spacing: 12px;
+    cursor: pointer;
+    transition: 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+    backdrop-filter: blur(10px);
 }
 
-.fade-out {
-    transform: scale(1.5);
-    opacity: 0;
+#init-core-btn:hover {
+    background: white;
+    color: black;
+    box-shadow: 0 0 100px white;
+    letter-spacing: 18px;
+    border-color: white;
+}
+
+/* 2. THE SOVEREIGN HUD: RESOURCE AUTONOMY */
+#hud-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 100;
     pointer-events: none;
+    padding: 60px;
+}
+
+.terminal-frame {
+    position: absolute;
+    background: var(--hud-glass);
+    padding: 25px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(25px);
+}
+
+.top-left { top: 60px; left: 60px; border-left: 5px solid var(--omega-cyan); }
+.top-right { top: 60px; right: 60px; border-right: 5px solid var(--omega-magenta); text-align: right; }
+.bottom-left { bottom: 60px; left: 60px; border-bottom: 5px solid var(--sovereign-gold); }
+.bottom-right { bottom: 60px; right: 60px; border-bottom: 5px solid var(--omega-cyan); }
+
+.sys-label, #chrono-clock {
+    font-size: 0.75rem;
+    line-height: 2;
+    letter-spacing: 4px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* 3. CENTRAL SCOPE: AXIOMATIC FOCUS */
+.central-scope {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 300px;
+    height: 300px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 50%;
+}
+
+.crosshair {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 40px;
+    height: 40px;
+    transform: translate(-50%, -50%);
+}
+
+.crosshair::before, .crosshair::after {
+    content: '';
+    position: absolute;
+    background: var(--omega-cyan);
+    opacity: 0.5;
+}
+
+.crosshair::before { width: 100%; height: 1px; top: 50%; }
+.crosshair::after { height: 100%; width: 1px; left: 50%; }
+
+/* 4. DATA LOGS & VISUALIZERS */
+.void-log-container {
+    height: 120px;
+    overflow: hidden;
+    width: 350px;
+    mask-image: linear-gradient(to top, black 70%, transparent);
+}
+
+.log-entry {
+    font-size: 0.6rem;
+    margin-bottom: 6px;
+    color: var(--sovereign-gold);
+    opacity: 0.5;
+}
+
+.frequency-bins {
+    width: 250px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.05);
+    margin-top: 10px;
+}
+
+#visualizer-bar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--omega-cyan), var(--omega-magenta));
+    box-shadow: 0 0 15px var(--omega-cyan);
+}
+
+#experience-container {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
 }
