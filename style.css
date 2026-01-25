@@ -1,65 +1,123 @@
-body {
-    margin: 0;
-    overflow: hidden;
-    background-color: #000;
-    color: #fff;
-    font-family: 'Cousine', monospace;
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+:root {
+    --neon-cyan: #00f3ff;
+    --neon-magenta: #ff0055;
+    --bg-dark: #050505;
+    --glass: rgba(255, 255, 255, 0.03);
 }
 
-#canvas-container {
-    position: absolute;
-    top: 0;
-    left: 0;
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body, html {
     width: 100%;
     height: 100%;
-    opacity: 0;
-    transition: opacity 2s ease-in-out;
+    background-color: var(--bg-dark);
+    color: #fff;
+    font-family: 'Share Tech Mono', monospace;
+    overflow: hidden;
 }
 
-#start-container {
+/* --- THE CRT SCANLINE EFFECT --- */
+body::before {
+    content: " ";
+    display: block;
     position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 10;
+    top: 0; left: 0; bottom: 0; right: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+    z-index: 100;
+    background-size: 100% 2px, 3px 100%;
+    pointer-events: none;
+}
+
+/* --- THE BOOT OVERLAY --- */
+#start-container {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle, #1a1a1a 0%, #000 100%);
+    z-index: 1000;
+    transition: transform 1.5s cubic-bezier(0.8, 0, 0.2, 1), opacity 1s;
+}
+
+.loader-text {
+    font-size: 0.8rem;
+    letter-spacing: 0.5rem;
+    margin-bottom: 2rem;
+    color: var(--neon-cyan);
+    text-shadow: 0 0 10px var(--neon-cyan);
+    animation: pulse 2s infinite;
 }
 
 #start-btn {
-    background-color: rgba(0, 0, 0, 0.5);
-    border: 1px solid #fff;
-    color: #fff;
-    padding: 1rem 2rem;
-    font-family: 'Cousine', monospace;
-    font-size: 1rem;
+    background: transparent;
+    border: 1px solid var(--neon-cyan);
+    color: var(--neon-cyan);
+    padding: 1.5rem 3rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1.2rem;
     text-transform: uppercase;
-    letter-spacing: 0.2rem;
+    letter-spacing: 0.3rem;
     cursor: pointer;
-    transition: all 0.3s ease;
+    position: relative;
+    transition: all 0.3s;
+    overflow: hidden;
 }
 
 #start-btn:hover {
-    background-color: #fff;
+    background: var(--neon-cyan);
     color: #000;
+    box-shadow: 0 0 30px var(--neon-cyan);
 }
 
-#hud-container {
+/* --- HUD ELEMENTS --- */
+#hud {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+    padding: 2rem;
+    opacity: 0.6;
+}
+
+.hud-corner {
     position: absolute;
-    bottom: 2rem;
-    left: 2rem;
-    color: rgba(255, 255, 255, 0.5);
-    font-family: 'Cousine', monospace;
-    font-size: 0.8rem;
-    letter-spacing: 0.1rem;
-    text-transform: uppercase;
-    z-index: 10;
-    opacity: 0;
-    animation: fadeInOut 10s forwards;
-    animation-delay: 2s;
+    font-size: 0.7rem;
+    letter-spacing: 0.2rem;
+    color: var(--neon-cyan);
+    border: 1px solid rgba(0, 243, 255, 0.2);
+    padding: 0.5rem 1rem;
+    background: var(--glass);
+    backdrop-filter: blur(5px);
 }
 
-@keyframes fadeInOut {
-    0% { opacity: 0; }
-    10% { opacity: 1; }
-    90% { opacity: 1; }
-    100% { opacity: 0; }
+.top-left { top: 2rem; left: 2rem; border-left: 4px solid var(--neon-cyan); }
+.top-right { top: 2rem; right: 2rem; }
+.bottom-left { bottom: 2rem; left: 2rem; }
+
+/* --- CANVAS CONTAINER --- */
+#canvas-container {
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+/* --- ANIMATIONS --- */
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+.fade-out {
+    transform: scale(1.5);
+    opacity: 0;
+    pointer-events: none;
 }
