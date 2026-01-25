@@ -1,13 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { OrbitControls } from '@react-three/drei';
+import { OrbitControls, Stars, PerspectiveCamera } from '@react-three/drei';
+import { Physics } from '@react-three/rapier';
 
 import MediaUploader from './components/MediaUploader';
 import SceneContent from './components/SceneContent';
-// import GenerativeArt from './components/GenerativeArt';
-// import Effects from './components/Effects';
-// import { Physics } from '@react-three/rapier';
-// import InteractiveRigidBody from './components/InteractiveRigidBody';
+import GenerativeArt from './components/GenerativeArt';
+import Effects from './components/Effects';
+import InteractiveRigidBody from './components/InteractiveRigidBody';
 
 import './App.css';
 
@@ -48,28 +48,58 @@ function App() {
 
   return (
     <div className="App">
-      <div style={{ position: 'absolute', top: 10, left: 10, zIndex: 1 }}>
+      {/* Media uploader overlay */}
+      <div className="media-uploader">
         <MediaUploader onMediaUpload={handleMediaUpload} />
       </div>
-      <Canvas>
-        <ambientLight />
-        <pointLight position={[10, 10, 10]} />
-        
-        {/* --- DEBUG: Starting with only the core scene --- */}
-        <SceneContent audioAnalyser={analyser} />
 
-        <OrbitControls />
+      {/* Full-screen 3D Canvas */}
+      <Canvas
+        gl={{ 
+          antialias: true, 
+          alpha: false,
+          powerPreference: "high-performance"
+        }}
+        dpr={[1, 2]}
+        style={{ background: '#000205' }}
+      >
+        {/* Custom camera positioned to see the scene properly */}
+        <PerspectiveCamera makeDefault position={[0, 0, 50]} fov={60} />
         
-        {/* 
-          Temporarily disabled for debugging:
-          <Physics>
+        {/* Lighting */}
+        <ambientLight intensity={0.3} />
+        <pointLight position={[10, 10, 10]} intensity={1} color="#00ffff" />
+        <pointLight position={[-10, -10, -10]} intensity={0.5} color="#ff00ff" />
+        
+        {/* Background stars */}
+        <Stars radius={100} depth={50} count={5000} factor={4} saturation={0} fade speed={1} />
+
+        <Suspense fallback={null}>
+          {/* Main audio-reactive icosahedron */}
+          <SceneContent audioAnalyser={analyser} />
+
+          {/* Physics-enabled elements */}
+          <Physics gravity={[0, 0, 0]}>
+            {/* Generative art background plane */}
             <GenerativeArt audioAnalyser={analyser} />
-            <InteractiveRigidBody audioAnalyser={analyser} />
-            <InteractiveRigidBody audioAnalyser={analyser} />
-            <InteractiveRigidBody audioAnalyser={analyser} />
+            
+            {/* Interactive floating objects */}
+            <InteractiveRigidBody audioAnalyser={analyser} position={[-8, 5, 0]} />
+            <InteractiveRigidBody audioAnalyser={analyser} position={[8, -5, 0]} />
+            <InteractiveRigidBody audioAnalyser={analyser} position={[0, 8, -5]} />
           </Physics>
+
+          {/* Post-processing effects */}
           <Effects audioAnalyser={analyser} />
-        */}
+        </Suspense>
+
+        {/* Camera controls */}
+        <OrbitControls 
+          enableDamping 
+          dampingFactor={0.05}
+          minDistance={20}
+          maxDistance={100}
+        />
       </Canvas>
     </div>
   );
