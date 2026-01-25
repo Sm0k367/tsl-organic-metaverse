@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organic Metaverse | The Anomaly</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="start-container">
+        <button id="start-btn">Enter the Anomaly</button>
+    </div>
+
+    <div id="canvas-container"></div>
+    <audio id="audio" src="https://cdn.jsdelivr.net/gh/k-ivan/k-ivan.github.io/assets/misc/interstellar.mp3" loop></audio>
+
+    <div id="hud-container">
+        <p>ORBIT: LEFT-CLICK + DRAG</p>
+        <p>PAN: RIGHT-CLICK + DRAG</p>
+        <p>ZOOM: SCROLL-WHEEL</p>
+    </div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.138.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.138.0/examples/jsm/"
+            }
+        }
+    </script>
+    <script type="module" src="main.js"></script>
+</body>
+</html>
