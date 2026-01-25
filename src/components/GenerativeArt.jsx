@@ -1,6 +1,6 @@
 import React, { useRef, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
-import *t as THREE from 'three';
+import * as THREE from 'three';
 
 const GenerativeArt = ({ audioAnalyser }) => {
   const meshRef = useRef();
@@ -38,7 +38,8 @@ const GenerativeArt = ({ audioAnalyser }) => {
           void main() {
             vUv = uv;
             vec3 pos = position;
-            pos.z += sin(pos.x * 10.0 + u_time) * sin(pos.y * 10.0 + u_time) * u_audio * 5.0;
+            float audio = u_audio * 5.0;
+            pos.z += sin(pos.x * 10.0 + u_time + audio) * sin(pos.y * 10.0 + u_time + audio) * 5.0;
             gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
           }
         `}
@@ -48,7 +49,11 @@ const GenerativeArt = ({ audioAnalyser }) => {
           varying vec2 vUv;
 
           void main() {
-            vec3 color = vec3(sin(vUv.x * 10.0 + u_time) * u_audio, cos(vUv.y * 10.0 + u_time) * u_audio, 0.5);
+            vec3 color = vec3(
+              sin(vUv.x * 10.0 + u_time + u_audio * 5.0),
+              cos(vUv.y * 10.0 + u_time + u_audio * 5.0),
+              sin(vUv.x * vUv.y * 10.0 + u_time + u_audio * 5.0)
+            );
             gl_FragColor = vec4(color, 1.0);
           }
         `}
