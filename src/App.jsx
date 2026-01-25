@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
+import { VRButton, ARButton, XR } from '@react-three/xr';
 
 import MediaUploader from './components/MediaUploader';
 import SceneContent from './components/SceneContent';
 import GenerativeArt from './components/GenerativeArt';
 import Effects from './components/Effects';
-import { Physics, RigidBody } from '@react-three/rapier';
+import { Physics } from '@react-three/rapier';
 import InteractiveRigidBody from './components/InteractiveRigidBody';
 
 import './App.css';
@@ -48,30 +49,28 @@ function App() {
 
   return (
     <div className="App">
+      <VRButton />
+      <ARButton />
       <div style={{ position: 'absolute', top: 10, left: 10, zIndex: 1 }}>
         <MediaUploader onMediaUpload={handleMediaUpload} />
       </div>
       <Canvas>
-        <ambientLight />
-        <pointLight position={[10, 10, 10]} />
-        <Physics>
-          <SceneContent audioAnalyser={analyser} />
-          <GenerativeArt audioAnalyser={analyser} />
+        <XR>
+          <ambientLight />
+          <pointLight position={[10, 10, 10]} />
+          <Physics>
+            <SceneContent audioAnalyser={analyser} />
+            <GenerativeArt audioAnalyser={analyser} />
 
-          {/* Interactive Physics Objects */}
-          <InteractiveRigidBody audioAnalyser={analyser} />
-          <InteractiveRigidBody audioAnalyser={analyser} />
-          <InteractiveRigidBody audioAnalyser={analyser} />
+            {/* Interactive Physics Objects */}
+            <InteractiveRigidBody audioAnalyser={analyser} />
+            <InteractiveRigidBody audioAnalyser={analyser} />
+            <InteractiveRigidBody audioAnalyser={analyser} />
 
-          <RigidBody type="fixed">
-            <mesh position={[0, -10, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-              <planeGeometry args={[100, 100]} />
-              <meshStandardMaterial color="green" />
-            </mesh>
-          </RigidBody>
-        </Physics>
-        <OrbitControls />
-        <Effects audioAnalyser={analyser} />
+          </Physics>
+          <OrbitControls />
+          <Effects audioAnalyser={analyser} />
+        </XR>
       </Canvas>
     </div>
   );
